@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Radiology Timer 2026</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #f3f0f7;
+        --muted: #9d98a6;
+        --surface: #17171c;
+        --surface-2: #202026;
+        --purple: #b07cff;
+        --purple-deep: #4a148c;
+        --orange: #ff7043;
+        --blue: #1676d2;
+      }
+
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+
+      html, body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #0d0d11;
+        color: var(--ink);
+        font-family: "Segoe UI", system-ui, sans-serif;
+        user-select: none;
+      }
+
+      body { padding: 8px; }
+
+      .app {
+        width: 100%;
+        height: 100%;
+        display: grid;
+        grid-template-rows: 30px 1fr 1fr 82px;
+        gap: 8px;
+        padding: 8px;
+        border: 1px solid #2d2b33;
+        border-radius: 18px;
+        background: #111116;
+        box-shadow: 0 14px 42px rgb(0 0 0 / 45%);
+      }
+
+      .titlebar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        -webkit-app-region: drag;
+      }
+
+      .grip {
+        width: 32px;
+        height: 12px;
+        margin-left: 6px;
+        opacity: .45;
+        background: radial-gradient(circle, #9b97a3 1.5px, transparent 2px) 0 0 / 8px 8px;
+      }
+
+      .window-buttons { display: flex; -webkit-app-region: no-drag; }
+      .window-button {
+        width: 32px;
+        height: 28px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        color: #aca8b2;
+        background: transparent;
+        cursor: pointer;
+      }
+      .window-button:hover { color: white; background: #29272e; }
+      #close-button:hover { background: #a72d3a; }
+
+      .timer-card {
+        position: relative;
+        display: grid;
+        grid-template-columns: 38px 1fr;
+        align-items: center;
+        width: 100%;
+        min-height: 0;
+        padding: 14px 18px;
+        overflow: hidden;
+        border: 1px solid transparent;
+        border-radius: 16px;
+        color: var(--ink);
+        background: var(--surface);
+        cursor: pointer;
+        transition: transform .1s, border-color .2s, background .4s;
+      }
+      .timer-card:hover { border-color: #3a3741; }
+      .timer-card:active { transform: scale(.985); }
+      .timer-card:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+
+      .timer-icon {
+        width: 25px;
+        height: 25px;
+        opacity: .92;
+      }
+
+      .elapsed-card {
+        background: linear-gradient(120deg, #21172e, #17171c 65%);
+        border-left-color: var(--purple);
+      }
+      .elapsed-card .timer-icon { color: var(--purple); }
+
+      .countdown-card {
+        border-left-color: var(--orange);
+        background: linear-gradient(120deg, #261b18, #17171c 65%);
+      }
+      .countdown-card .timer-icon { color: var(--orange); }
+
+      .time {
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(52px, 15vw, 70px);
+        font-weight: 300;
+        line-height: 1;
+        letter-spacing: -3px;
+        text-align: right;
+      }
+
+      @keyframes warningPulse {
+        0%, 100% { background-color: #221316; }
+        50% { background-color: #6b1420; }
+      }
+      .countdown-card.warming { animation: warningPulse 4s infinite ease-in-out; }
+      .countdown-card.urgent { animation: warningPulse 1.25s infinite ease-in-out; }
+      .countdown-card.expired {
+        animation: none;
+        border-left-color: #64b5f6;
+        background: linear-gradient(120deg, #0d3c66, #132333 70%);
+      }
+      .countdown-card.expired .timer-icon { color: #8ac8ff; }
+
+      .controls { display: grid; place-items: center; }
+      .toggle-button {
+        width: 62px;
+        height: 62px;
+        display: grid;
+        place-items: center;
+        border: 0;
+        border-radius: 50%;
+        color: #17131d;
+        background: var(--purple);
+        box-shadow: 0 7px 20px rgb(176 124 255 / 25%);
+        cursor: pointer;
+        transition: transform .1s, filter .15s;
+      }
+      .toggle-button:hover { filter: brightness(1.12); }
+      .toggle-button:active { transform: scale(.94); }
+      .toggle-button svg { width: 28px; height: 28px; }
+      .pause-icon { display: none; }
+      body.is-running .play-icon { display: none; }
+      body.is-running .pause-icon { display: block; }
+
+      .overlay {
+        position: fixed;
+        inset: 8px;
+        z-index: 10;
+        display: grid;
+        place-items: center;
+        padding: 18px;
+        border: 1px solid #37333d;
+        border-radius: 18px;
+        background: rgb(16 16 21 / 96%);
+        opacity: 0;
+        transform: scale(.985);
+        transition: opacity .15s, transform .15s;
+      }
+      .overlay.visible { opacity: 1; transform: scale(1); }
+
+      .duration-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 52px);
+        gap: 12px;
+      }
+      .duration-choice {
+        width: 52px;
+        height: 52px;
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid #3b3841;
+        border-radius: 50%;
+        color: #dad6df;
+        background: #27262c;
+        font: 500 18px/1 "Segoe UI", sans-serif;
+        cursor: pointer;
+      }
+      .duration-choice:hover { background: #35323b; }
+      .duration-choice.selected {
+        border-color: var(--orange);
+        color: #17110f;
+        background: var(--orange);
+      }
+      .duration-choice.editing { border-color: white; }
+      .duration-choice input {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        outline: 0;
+        color: white;
+        background: #27262c;
+        text-align: center;
+        font: inherit;
+        -moz-appearance: textfield;
+      }
+      .duration-choice input::-webkit-inner-spin-button { appearance: none; }
+
+      .study-confirm {
+        display: grid;
+        grid-template-columns: 86px 132px;
+        align-items: center;
+        gap: 24px;
+      }
+      .confirm-button {
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 1px solid #3d3944;
+        border-radius: 50%;
+        color: #bcb7c3;
+        background: #242329;
+        cursor: pointer;
+      }
+      .cancel-button { width: 86px; height: 86px; }
+      .restart-button {
+        width: 132px;
+        height: 132px;
+        color: #f4eaff;
+        border-color: #7648ad;
+        background: var(--purple-deep);
+        box-shadow: 0 0 36px rgb(176 124 255 / 22%);
+      }
+      .confirm-button:hover { filter: brightness(1.18); }
+      .confirm-button:active { transform: scale(.96); }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: .01ms !important; transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="titlebar">
+        <div class="grip" aria-hidden="true"></div>
+        <div class="window-buttons">
+          <button id="minimize-button" class="window-button" type="button" aria-label="Minimize">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5h10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </button>
+          <button id="close-button" class="window-button" type="button" aria-label="Close">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m3 3 8 8M11 3l-8 8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <button id="elapsed-card" class="timer-card elapsed-card" type="button" aria-label="Elapsed study time; open new study confirmation">
+        <svg class="timer-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 20V4m0 0L7.5 8.5M12 4l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5 16a8 8 0 0 0 14 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span id="elapsed-display" class="time">00:00</span>
+      </button>
+
+      <button id="countdown-card" class="timer-card countdown-card" type="button" aria-label="Remaining time; choose a new countdown">
+        <svg class="timer-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 4v16m0 0 4.5-4.5M12 20l-4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5 8a8 8 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span id="countdown-display" class="time">08:00</span>
+      </button>
+
+      <div class="controls">
+        <button id="toggle-button" class="toggle-button" type="button" aria-label="Start or pause both timers">
+          <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 18 12 8 18.5Z" fill="currentColor"/></svg>
+          <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </main>
+
+    <section id="duration-overlay" class="overlay" hidden aria-label="Countdown choices">
+      <div id="duration-grid" class="duration-grid"></div>
+    </section>
+
+    <section id="study-overlay" class="overlay" hidden aria-label="Start a new study">
+      <div class="study-confirm">
+        <button id="cancel-study" class="confirm-button cancel-button" type="button" aria-label="Cancel">
+          <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button id="restart-study" class="confirm-button restart-button" type="button" aria-label="Reset both timers and start a new study">
+          <svg width="70" height="70" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 11a8 8 0 1 0-2.3 6.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="m10 8 6 4-6 4Z" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <script src="timer-core.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

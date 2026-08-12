@@ -1,0 +1,41 @@
+{
+  "name": "radiology-timer-2026",
+  "version": "1.0.0",
+  "description": "A compact always-on-top dual timer for radiology studies.",
+  "author": "Sterling",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.js",
+    "dist": "electron-builder --win portable --publish=never"
+  },
+  "devDependencies": {
+    "electron": "^43.4.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "directories": {
+      "output": "release-build"
+    },
+    "appId": "com.starfox1230.radiology-timer-2026",
+    "productName": "Radiology Timer 2026",
+    "asar": true,
+    "files": [
+      "index.html",
+      "app.js",
+      "timer-core.js",
+      "main.js",
+      "preload.js"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "Radiology-Timer-2026.exe"
+    }
+  }
+}
