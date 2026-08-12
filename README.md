@@ -4,6 +4,7 @@ A compact, always-on-top Windows timer for reading radiology studies. It keeps t
 
 - The purple upper clock counts total time on the current study.
 - The orange lower clock counts down the current target and can be restarted repeatedly without changing the study clock.
+- The countdown gradually deepens toward red, pulses during the final two minutes, pulses faster during the final twenty seconds, and turns blue at zero.
 
 The app itself uses icons, color, and numbers rather than visible instructions.
 
@@ -13,6 +14,9 @@ The app itself uses icons, color, and numbers rather than visible instructions.
 2. Click the lower clock and choose a number to restart only the countdown. Hold a number to replace that preset with a custom number of minutes.
 3. Click the upper clock, then press the large purple restart icon to begin the next study. This is the only action that resets both clocks.
 4. When the countdown reaches zero, it turns blue; the upper study clock keeps running.
+5. Use the small play-in-a-circle icon in the title bar to hide or restore the central play/pause button. The desktop window shrinks or grows with it.
+
+The window is freely resizable down to a compact timer-only view. The purple elapsed clock is intentionally smaller and quieter than the countdown.
 
 ## Windows download
 

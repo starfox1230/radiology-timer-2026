@@ -31,19 +31,23 @@
         user-select: none;
       }
 
-      body { padding: 8px; }
+      body { padding: 5px; }
 
       .app {
         width: 100%;
         height: 100%;
         display: grid;
-        grid-template-rows: 30px 1fr 1fr 82px;
-        gap: 8px;
-        padding: 8px;
+        grid-template-rows: 22px 52px minmax(110px, 1fr) 62px;
+        gap: 5px;
+        padding: 5px;
         border: 1px solid #2d2b33;
-        border-radius: 18px;
+        border-radius: 14px;
         background: #111116;
         box-shadow: 0 14px 42px rgb(0 0 0 / 45%);
+      }
+
+      body.controls-hidden .app {
+        grid-template-rows: 22px 52px minmax(110px, 1fr);
       }
 
       .titlebar {
@@ -54,17 +58,17 @@
       }
 
       .grip {
-        width: 32px;
-        height: 12px;
-        margin-left: 6px;
+        width: 25px;
+        height: 10px;
+        margin-left: 5px;
         opacity: .45;
         background: radial-gradient(circle, #9b97a3 1.5px, transparent 2px) 0 0 / 8px 8px;
       }
 
       .window-buttons { display: flex; -webkit-app-region: no-drag; }
       .window-button {
-        width: 32px;
-        height: 28px;
+        width: 27px;
+        height: 22px;
         display: grid;
         place-items: center;
         padding: 0;
@@ -76,18 +80,20 @@
       }
       .window-button:hover { color: white; background: #29272e; }
       #close-button:hover { background: #a72d3a; }
+      .control-slash { display: none; }
+      body.controls-hidden .control-slash { display: block; }
 
       .timer-card {
         position: relative;
         display: grid;
-        grid-template-columns: 38px 1fr;
+        grid-template-columns: 28px 1fr;
         align-items: center;
         width: 100%;
         min-height: 0;
-        padding: 14px 18px;
+        padding: 9px 13px;
         overflow: hidden;
         border: 1px solid transparent;
-        border-radius: 16px;
+        border-radius: 12px;
         color: var(--ink);
         background: var(--surface);
         cursor: pointer;
@@ -98,49 +104,67 @@
       .timer-card:focus-visible { outline: 2px solid white; outline-offset: -4px; }
 
       .timer-icon {
-        width: 25px;
-        height: 25px;
+        width: 21px;
+        height: 21px;
         opacity: .92;
       }
 
       .elapsed-card {
-        background: linear-gradient(120deg, #21172e, #17171c 65%);
+        grid-template-columns: 21px 1fr;
+        padding-block: 5px;
+        background: #18131f;
         border-left-color: var(--purple);
       }
-      .elapsed-card .timer-icon { color: var(--purple); }
+      .elapsed-card .timer-icon { width: 16px; height: 16px; color: var(--purple); }
+      .elapsed-card .time {
+        color: #c594ff;
+        font-size: clamp(20px, 8vw, 30px);
+        font-weight: 500;
+        letter-spacing: -1px;
+        opacity: .9;
+      }
 
       .countdown-card {
         border-left-color: var(--orange);
-        background: linear-gradient(120deg, #261b18, #17171c 65%);
+        background-color: rgb(30, 30, 30);
       }
       .countdown-card .timer-icon { color: var(--orange); }
 
       .time {
         font-variant-numeric: tabular-nums;
-        font-size: clamp(52px, 15vw, 70px);
+        font-size: clamp(44px, 21vw, 78px);
         font-weight: 300;
         line-height: 1;
         letter-spacing: -3px;
         text-align: right;
       }
 
-      @keyframes warningPulse {
-        0%, 100% { background-color: #221316; }
-        50% { background-color: #6b1420; }
+      @keyframes smoothPulse {
+        0%, 100% { background-color: rgb(40, 0, 0); }
+        10% { background-color: rgb(130, 0, 0); }
+        50% { background-color: rgb(40, 0, 0); }
+        60% { background-color: rgb(130, 0, 0); }
       }
-      .countdown-card.warming { animation: warningPulse 4s infinite ease-in-out; }
-      .countdown-card.urgent { animation: warningPulse 1.25s infinite ease-in-out; }
+      .countdown-card.warming {
+        background-image: none;
+        animation: smoothPulse 4s infinite linear;
+      }
+      .countdown-card.urgent {
+        background-image: none;
+        animation: smoothPulse 1.5s infinite linear;
+      }
       .countdown-card.expired {
         animation: none;
         border-left-color: #64b5f6;
-        background: linear-gradient(120deg, #0d3c66, #132333 70%);
+        background-color: #1565c0 !important;
       }
       .countdown-card.expired .timer-icon { color: #8ac8ff; }
 
       .controls { display: grid; place-items: center; }
+      body.controls-hidden .controls { display: none; }
       .toggle-button {
-        width: 62px;
-        height: 62px;
+        width: 50px;
+        height: 50px;
         display: grid;
         place-items: center;
         border: 0;
@@ -153,20 +177,20 @@
       }
       .toggle-button:hover { filter: brightness(1.12); }
       .toggle-button:active { transform: scale(.94); }
-      .toggle-button svg { width: 28px; height: 28px; }
+      .toggle-button svg { width: 24px; height: 24px; }
       .pause-icon { display: none; }
       body.is-running .play-icon { display: none; }
       body.is-running .pause-icon { display: block; }
 
       .overlay {
         position: fixed;
-        inset: 8px;
+        inset: 5px;
         z-index: 10;
         display: grid;
         place-items: center;
         padding: 18px;
         border: 1px solid #37333d;
-        border-radius: 18px;
+        border-radius: 14px;
         background: rgb(16 16 21 / 96%);
         opacity: 0;
         transform: scale(.985);
@@ -176,19 +200,19 @@
 
       .duration-grid {
         display: grid;
-        grid-template-columns: repeat(5, 52px);
-        gap: 12px;
+        grid-template-columns: repeat(5, minmax(30px, 40px));
+        gap: 6px;
       }
       .duration-choice {
-        width: 52px;
-        height: 52px;
+        width: clamp(30px, 11vw, 40px);
+        height: clamp(30px, 11vw, 40px);
         padding: 0;
         overflow: hidden;
         border: 1px solid #3b3841;
         border-radius: 50%;
         color: #dad6df;
         background: #27262c;
-        font: 500 18px/1 "Segoe UI", sans-serif;
+        font: 500 16px/1 "Segoe UI", sans-serif;
         cursor: pointer;
       }
       .duration-choice:hover { background: #35323b; }
@@ -213,9 +237,9 @@
 
       .study-confirm {
         display: grid;
-        grid-template-columns: 86px 132px;
+        grid-template-columns: 68px 102px;
         align-items: center;
-        gap: 24px;
+        gap: 16px;
       }
       .confirm-button {
         display: grid;
@@ -227,10 +251,10 @@
         background: #242329;
         cursor: pointer;
       }
-      .cancel-button { width: 86px; height: 86px; }
+      .cancel-button { width: 68px; height: 68px; }
       .restart-button {
-        width: 132px;
-        height: 132px;
+        width: 102px;
+        height: 102px;
         color: #f4eaff;
         border-color: #7648ad;
         background: var(--purple-deep);
@@ -249,6 +273,13 @@
       <header class="titlebar">
         <div class="grip" aria-hidden="true"></div>
         <div class="window-buttons">
+          <button id="controls-visibility-button" class="window-button" type="button" aria-label="Hide play and pause control">
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.3"/>
+              <path d="m6.5 4.9 4.8 3.1-4.8 3.1Z" fill="currentColor"/>
+              <path class="control-slash" d="M2.5 2.5l11 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </button>
           <button id="minimize-button" class="window-button" type="button" aria-label="Minimize">
             <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5h10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
           </button>

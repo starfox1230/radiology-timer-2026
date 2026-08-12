@@ -50,3 +50,17 @@ test("clock formatting grows to hours", () => {
   assert.equal(core.formatClock(65_000), "01:05");
   assert.equal(core.formatClock(3_661_000), "1:01:01");
 });
+
+test("countdown presentation follows the original color phases", () => {
+  assert.deepEqual(core.countdownPresentation(8, 480_000), {
+    phase: "progress",
+    color: "rgb(30, 30, 30)",
+  });
+  assert.deepEqual(core.countdownPresentation(8, 300_000), {
+    phase: "progress",
+    color: "rgb(50, 15, 15)",
+  });
+  assert.equal(core.countdownPresentation(8, 120_000).phase, "warming");
+  assert.equal(core.countdownPresentation(8, 20_000).phase, "urgent");
+  assert.equal(core.countdownPresentation(8, 0).phase, "expired");
+});

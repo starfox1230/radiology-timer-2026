@@ -8,6 +8,9 @@
   const elapsedCard = document.querySelector("#elapsed-card");
   const countdownCard = document.querySelector("#countdown-card");
   const toggleButton = document.querySelector("#toggle-button");
+  const controlsVisibilityButton = document.querySelector(
+    "#controls-visibility-button",
+  );
   const durationOverlay = document.querySelector("#duration-overlay");
   const durationGrid = document.querySelector("#duration-grid");
   const studyOverlay = document.querySelector("#study-overlay");
@@ -17,6 +20,7 @@
   const closeButton = document.querySelector("#close-button");
 
   let state = loadState();
+  let controlsVisible = localStorage.getItem("controls-visible") !== "false";
   let editingIndex = null;
   let holdTimer = null;
   let didLongPress = false;
@@ -44,12 +48,29 @@
     countdownDisplay.textContent = core.formatClock(current.remainingMs);
     document.body.classList.toggle("is-running", state.running);
 
+    const presentation = core.countdownPresentation(
+      state.selectedMinutes,
+      current.remainingMs,
+    );
     countdownCard.classList.remove("warming", "urgent", "expired");
-    if (current.remainingMs <= 0) countdownCard.classList.add("expired");
-    else if (current.remainingMs <= 20_000) countdownCard.classList.add("urgent");
-    else if (current.remainingMs <= 120_000) countdownCard.classList.add("warming");
+    countdownCard.style.removeProperty("background-color");
+    if (presentation.phase === "progress") {
+      countdownCard.style.backgroundColor = presentation.color;
+    } else {
+      countdownCard.classList.add(presentation.phase);
+    }
 
     icon(state.running ? "pause" : "play");
+  }
+
+  function applyControlsVisibility(resizeWindow) {
+    document.body.classList.toggle("controls-hidden", !controlsVisible);
+    controlsVisibilityButton.setAttribute(
+      "aria-label",
+      controlsVisible ? "Hide play and pause control" : "Show play and pause control",
+    );
+    localStorage.setItem("controls-visible", String(controlsVisible));
+    if (resizeWindow) window.desktop?.setControlsVisible(controlsVisible);
   }
 
   function toggleRunning() {
@@ -138,6 +159,10 @@
     openOverlay(durationOverlay);
   });
   toggleButton.addEventListener("click", toggleRunning);
+  controlsVisibilityButton.addEventListener("click", () => {
+    controlsVisible = !controlsVisible;
+    applyControlsVisibility(true);
+  });
 
   restartStudyButton.addEventListener("click", () => {
     state = core.resetStudy(state, Date.now(), true);
@@ -171,6 +196,7 @@
     saveState();
   });
 
+  applyControlsVisibility(!controlsVisible);
   render();
   window.setInterval(render, 200);
 })();

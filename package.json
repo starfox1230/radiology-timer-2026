@@ -1,6 +1,6 @@
 {
   "name": "radiology-timer-2026",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A compact always-on-top dual timer for radiology studies.",
   "author": "Sterling",
   "license": "MIT",
@@ -26,7 +26,8 @@
       "app.js",
       "timer-core.js",
       "main.js",
-      "preload.js"
+      "preload.js",
+      "window-sizing.js"
     ],
     "win": {
       "target": [

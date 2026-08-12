@@ -126,6 +126,25 @@
     return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
   }
 
+  function countdownPresentation(selectedMinutes, remainingMs) {
+    const remaining = Math.max(0, Number(remainingMs) || 0);
+    if (remaining <= 0) return { phase: "expired", color: null };
+    if (remaining <= 20_000) return { phase: "urgent", color: null };
+    if (remaining <= 120_000) return { phase: "warming", color: null };
+
+    const total = clampMinutes(selectedMinutes) * MINUTE;
+    const progress = Math.min(
+      1,
+      Math.max(0, (total - remaining) / Math.max(1, total - 120_000)),
+    );
+    const red = Math.floor(30 + progress * 40);
+    const greenBlue = Math.floor(30 - progress * 30);
+    return {
+      phase: "progress",
+      color: `rgb(${red}, ${greenBlue}, ${greenBlue})`,
+    };
+  }
+
   return {
     MINUTE,
     createState,
@@ -136,5 +155,6 @@
     resetStudy,
     replaceDuration,
     formatClock,
+    countdownPresentation,
   };
 });

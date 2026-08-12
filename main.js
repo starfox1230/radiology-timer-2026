@@ -1,14 +1,20 @@
 const path = require("path");
 const { app, BrowserWindow, ipcMain } = require("electron");
+const {
+  MIN_WIDTH,
+  MIN_HEIGHT_WITH_CONTROLS,
+  sizingForControlVisibility,
+} = require("./window-sizing");
 
 let mainWindow;
+let controlsVisible = true;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 390,
-    height: 570,
-    minWidth: 350,
-    minHeight: 510,
+    width: 320,
+    height: 390,
+    minWidth: MIN_WIDTH,
+    minHeight: MIN_HEIGHT_WITH_CONTROLS,
     resizable: true,
     frame: false,
     show: false,
@@ -33,6 +39,14 @@ app.whenReady().then(createWindow);
 
 ipcMain.on("window:minimize", () => mainWindow?.minimize());
 ipcMain.on("window:close", () => mainWindow?.close());
+ipcMain.on("window:set-controls-visible", (_event, visible) => {
+  if (!mainWindow || visible === controlsVisible) return;
+  controlsVisible = visible;
+  const bounds = mainWindow.getBounds();
+  const sizing = sizingForControlVisibility(bounds.height, visible);
+  mainWindow.setMinimumSize(MIN_WIDTH, sizing.minHeight);
+  mainWindow.setBounds({ ...bounds, height: sizing.height });
+});
 
 app.on("activate", () => {
   if (BrowserWindow.getAllWindows().length === 0) createWindow();
