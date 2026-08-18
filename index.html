@@ -278,12 +278,6 @@
         font-size: 18px;
         font-weight: 500;
       }
-      .elapsed-edit-help {
-        margin: 0 0 16px;
-        color: var(--muted);
-        font-size: 12px;
-        line-height: 1.4;
-      }
       .elapsed-edit-fields {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -400,7 +394,6 @@
     <section id="elapsed-edit-overlay" class="overlay" hidden aria-label="Adjust elapsed study time">
       <div class="elapsed-edit-panel">
         <h2>Adjust Elapsed Time</h2>
-        <p class="elapsed-edit-help">Set the counting-up timer to any hours, minutes, and seconds. The timer will continue from the new value.</p>
         <div class="elapsed-edit-fields">
           <label class="elapsed-edit-field">Hours<input id="elapsed-hours" type="number" min="0" step="1" inputmode="numeric" /></label>
           <label class="elapsed-edit-field">Minutes<input id="elapsed-minutes" type="number" min="0" max="59" step="1" inputmode="numeric" /></label>
