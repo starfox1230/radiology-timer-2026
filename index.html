@@ -123,6 +123,9 @@
         letter-spacing: -1px;
         opacity: .9;
       }
+      .elapsed-card {
+        touch-action: none;
+      }
 
       .countdown-card {
         border-left-color: var(--orange);
@@ -263,6 +266,68 @@
       .confirm-button:hover { filter: brightness(1.18); }
       .confirm-button:active { transform: scale(.96); }
 
+      .elapsed-edit-panel {
+        width: min(320px, 100%);
+        padding: 18px;
+        border: 1px solid #37333d;
+        border-radius: 12px;
+        background: var(--surface-2);
+      }
+      .elapsed-edit-panel h2 {
+        margin: 0 0 6px;
+        font-size: 18px;
+        font-weight: 500;
+      }
+      .elapsed-edit-help {
+        margin: 0 0 16px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      .elapsed-edit-fields {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .elapsed-edit-field {
+        display: grid;
+        gap: 4px;
+        color: var(--muted);
+        font-size: 11px;
+        text-align: center;
+      }
+      .elapsed-edit-field input {
+        width: 100%;
+        padding: 8px 4px;
+        border: 1px solid #4a4652;
+        border-radius: 6px;
+        outline: 0;
+        color: var(--ink);
+        background: #17171c;
+        font: 500 18px/1 "Segoe UI", sans-serif;
+        text-align: center;
+      }
+      .elapsed-edit-field input:focus { border-color: var(--purple); }
+      .elapsed-edit-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      .elapsed-edit-actions button {
+        padding: 7px 12px;
+        border: 1px solid #4a4652;
+        border-radius: 6px;
+        color: var(--ink);
+        background: #27262c;
+        cursor: pointer;
+      }
+      .elapsed-edit-actions button:hover { background: #35323b; }
+      #apply-elapsed-edit {
+        border-color: var(--purple);
+        background: var(--purple-deep);
+      }
+
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation-duration: .01ms !important; transition: none !important; }
       }
@@ -289,7 +354,7 @@
         </div>
       </header>
 
-      <button id="elapsed-card" class="timer-card elapsed-card" type="button" aria-label="Elapsed study time; open new study confirmation">
+      <button id="elapsed-card" class="timer-card elapsed-card" type="button" aria-label="Elapsed study time; click to start a new study or press and hold to adjust the time">
         <svg class="timer-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 20V4m0 0L7.5 8.5M12 4l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M5 16a8 8 0 0 0 14 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -329,6 +394,22 @@
             <path d="m10 8 6 4-6 4Z" fill="currentColor"/>
           </svg>
         </button>
+      </div>
+    </section>
+
+    <section id="elapsed-edit-overlay" class="overlay" hidden aria-label="Adjust elapsed study time">
+      <div class="elapsed-edit-panel">
+        <h2>Adjust Elapsed Time</h2>
+        <p class="elapsed-edit-help">Set the counting-up timer to any hours, minutes, and seconds. The timer will continue from the new value.</p>
+        <div class="elapsed-edit-fields">
+          <label class="elapsed-edit-field">Hours<input id="elapsed-hours" type="number" min="0" step="1" inputmode="numeric" /></label>
+          <label class="elapsed-edit-field">Minutes<input id="elapsed-minutes" type="number" min="0" max="59" step="1" inputmode="numeric" /></label>
+          <label class="elapsed-edit-field">Seconds<input id="elapsed-seconds" type="number" min="0" max="59" step="1" inputmode="numeric" /></label>
+        </div>
+        <div class="elapsed-edit-actions">
+          <button id="cancel-elapsed-edit" type="button">Cancel</button>
+          <button id="apply-elapsed-edit" type="button">Apply</button>
+        </div>
       </div>
     </section>
 
