@@ -14,6 +14,12 @@
   const durationOverlay = document.querySelector("#duration-overlay");
   const durationGrid = document.querySelector("#duration-grid");
   const studyOverlay = document.querySelector("#study-overlay");
+  const elapsedEditOverlay = document.querySelector("#elapsed-edit-overlay");
+  const elapsedHoursInput = document.querySelector("#elapsed-hours");
+  const elapsedMinutesInput = document.querySelector("#elapsed-minutes");
+  const elapsedSecondsInput = document.querySelector("#elapsed-seconds");
+  const applyElapsedEditButton = document.querySelector("#apply-elapsed-edit");
+  const cancelElapsedEditButton = document.querySelector("#cancel-elapsed-edit");
   const restartStudyButton = document.querySelector("#restart-study");
   const cancelStudyButton = document.querySelector("#cancel-study");
   const minimizeButton = document.querySelector("#minimize-button");
@@ -24,6 +30,8 @@
   let editingIndex = null;
   let holdTimer = null;
   let didLongPress = false;
+  let elapsedHoldTimer = null;
+  let didElapsedLongPress = false;
 
   function loadState() {
     try {
@@ -153,7 +161,74 @@
     });
   }
 
-  elapsedCard.addEventListener("click", () => openOverlay(studyOverlay));
+  function clearElapsedHold() {
+    window.clearTimeout(elapsedHoldTimer);
+    elapsedHoldTimer = null;
+  }
+
+  function openElapsedEditor() {
+    const current = core.snapshot(state);
+    const totalSeconds = Math.floor(current.elapsedMs / 1000);
+    elapsedHoursInput.value = String(Math.floor(totalSeconds / 3600));
+    elapsedMinutesInput.value = String(Math.floor((totalSeconds % 3600) / 60));
+    elapsedSecondsInput.value = String(totalSeconds % 60);
+    openOverlay(elapsedEditOverlay);
+    elapsedHoursInput.focus();
+    elapsedHoursInput.select();
+  }
+
+  function closeElapsedEditor() {
+    didElapsedLongPress = false;
+    closeOverlay(elapsedEditOverlay);
+  }
+
+  function readElapsedTime() {
+    const values = [
+      { input: elapsedHoursInput, maximum: Number.POSITIVE_INFINITY },
+      { input: elapsedMinutesInput, maximum: 59 },
+      { input: elapsedSecondsInput, maximum: 59 },
+    ];
+    const parts = values.map(({ input, maximum }) => {
+      if (input.value.trim() === "") return null;
+      const value = Number(input.value);
+      if (!Number.isInteger(value) || value < 0 || value > maximum) return null;
+      return value;
+    });
+    if (parts.some((value) => value === null)) return null;
+    return (parts[0] * 3600 + parts[1] * 60 + parts[2]) * 1000;
+  }
+
+  function applyElapsedEdit() {
+    const elapsedMs = readElapsedTime();
+    if (elapsedMs === null) {
+      window.alert("Enter a valid time: hours 0 or more, and minutes and seconds from 0 to 59.");
+      return;
+    }
+    state = core.setElapsed(state, elapsedMs);
+    saveState();
+    closeElapsedEditor();
+    render();
+  }
+
+  elapsedCard.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    didElapsedLongPress = false;
+    clearElapsedHold();
+    elapsedHoldTimer = window.setTimeout(() => {
+      didElapsedLongPress = true;
+      openElapsedEditor();
+    }, 650);
+  });
+  for (const eventName of ["pointerup", "pointercancel", "pointerleave"]) {
+    elapsedCard.addEventListener(eventName, clearElapsedHold);
+  }
+  elapsedCard.addEventListener("click", () => {
+    if (didElapsedLongPress) {
+      didElapsedLongPress = false;
+      return;
+    }
+    openOverlay(studyOverlay);
+  });
   countdownCard.addEventListener("click", () => {
     buildDurationGrid();
     openOverlay(durationOverlay);
@@ -171,10 +246,14 @@
     render();
   });
   cancelStudyButton.addEventListener("click", () => closeOverlay(studyOverlay));
+  cancelElapsedEditButton.addEventListener("click", closeElapsedEditor);
+  applyElapsedEditButton.addEventListener("click", applyElapsedEdit);
 
-  for (const overlay of [durationOverlay, studyOverlay]) {
+  for (const overlay of [durationOverlay, studyOverlay, elapsedEditOverlay]) {
     overlay.addEventListener("click", (event) => {
-      if (event.target === overlay) closeOverlay(overlay);
+      if (event.target !== overlay) return;
+      if (overlay === elapsedEditOverlay) closeElapsedEditor();
+      else closeOverlay(overlay);
     });
   }
 
@@ -182,7 +261,16 @@
     if (event.key !== "Escape") return;
     closeOverlay(durationOverlay);
     closeOverlay(studyOverlay);
+    closeElapsedEditor();
+    clearElapsedHold();
   });
+
+  for (const input of [elapsedHoursInput, elapsedMinutesInput, elapsedSecondsInput]) {
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") applyElapsedEdit();
+      if (event.key === "Escape") closeElapsedEditor();
+    });
+  }
 
   minimizeButton.addEventListener("click", () => window.desktop?.minimize());
   closeButton.addEventListener("click", () => {

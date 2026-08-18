@@ -36,6 +36,25 @@ test("new study resets both clocks and starts immediately", () => {
   });
 });
 
+test("setting elapsed time preserves the countdown and keeps a running study running", () => {
+  const started = core.start(core.createState(), 1_000);
+  const adjusted = core.setElapsed(started, 3_661_000, 11_000);
+  assert.deepEqual(core.snapshot(adjusted, 21_000), {
+    elapsedMs: 3_671_000,
+    remainingMs: 460_000,
+  });
+});
+
+test("setting elapsed time while paused stays paused", () => {
+  const paused = core.pause(core.start(core.createState(), 1_000), 11_000);
+  const adjusted = core.setElapsed(paused, 90_000, 99_000);
+  assert.deepEqual(core.snapshot(adjusted, 99_000), {
+    elapsedMs: 90_000,
+    remainingMs: 470_000,
+  });
+  assert.equal(adjusted.running, false);
+});
+
 test("pause freezes both clocks", () => {
   const started = core.start(core.createState(), 1_000);
   const paused = core.pause(started, 11_000);

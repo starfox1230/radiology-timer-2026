@@ -107,6 +107,19 @@
     });
   }
 
+  function setElapsed(state, elapsedMs, now = Date.now()) {
+    const current = snapshot(state, now);
+    const nextElapsedMs = Math.max(0, Math.floor(Number(elapsedMs) || 0));
+    return createState({
+      ...state,
+      ...current,
+      elapsedMs: nextElapsedMs,
+      elapsedStartedAt: state.running ? now : null,
+      countdownStartedAt:
+        state.running && current.remainingMs > 0 ? now : null,
+    });
+  }
+
   function replaceDuration(state, index, minutes) {
     const durations = [...state.durations];
     if (index >= 0 && index < durations.length) {
@@ -153,6 +166,7 @@
     pause,
     resetCountdown,
     resetStudy,
+    setElapsed,
     replaceDuration,
     formatClock,
     countdownPresentation,
